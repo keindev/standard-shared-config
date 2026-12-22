@@ -59,6 +59,10 @@
 
 </details>
 
+# :bug: Bug Fixes
+
+- Fix errors, for symbolic links [`31aca08`](https://github.com/keindev/standard-shared-config/commit/31aca08aad27fcb0b42ffa447d56f2775ba8f8eb)
+
 # :memo: Internal changes
 
 - Remove ai slop [`49b9eb8`](https://github.com/keindev/standard-shared-config/commit/49b9eb801abd4add82d80ff7c10f302feda80c1f)
