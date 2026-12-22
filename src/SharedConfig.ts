@@ -1,9 +1,9 @@
-import TaskTree from 'tasktree-cli';
+import { TaskTree } from 'tasktree-cli';
 
 import Builder from './core/Builder.js';
 import Extractor from './core/Extractor.js';
 import { CONFIG_FILE } from './types/constants.js';
-import { IExtractionOptions } from './types/options.js';
+import type { IExtractionOptions } from './types/options.js';
 
 /** Shared configuration manager */
 export class SharedConfig {

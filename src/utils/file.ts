@@ -4,8 +4,8 @@ import { glob } from 'glob';
 import { merge as ignoreFileMerge } from 'ignorefile-merge';
 import path from 'path';
 
-import { FileType, IMergeRule, ISnapshot } from '../types/base.js';
-import { ISharedConfig } from '../types/config.js';
+import { FileType, type IMergeRule, type ISnapshot } from '../types/base.js';
+import type { ISharedConfig } from '../types/config.js';
 import { merge, parse, stringify } from './json.js';
 
 enum FileMode {
@@ -26,6 +26,23 @@ export const readFile = async (filePath: string): Promise<string | undefined> =>
 
   return content;
 };
+
+const isFile = async (filePath: string): Promise<boolean> => {
+  try {
+    return (await fs.stat(filePath)).isFile();
+  } catch {
+    return false;
+  }
+};
+
+const filterFiles = async (paths: string[]): Promise<string[]> => {
+  const files = await Promise.all(paths.map(async filePath => ((await isFile(filePath)) ? filePath : undefined)));
+
+  return files.filter((filePath): filePath is string => !!filePath);
+};
+
+const getPaths = (dir: string, patterns: string[] = ['**/*']): string[] =>
+  patterns.map(pattern => glob.sync(`${dir}/${pattern}`, GLOB_OPTIONS)).flat();
 
 export const getHash = (data: string): string => {
   const hash = crypto.createHash('sha256');
@@ -88,7 +105,7 @@ export const createSnapshots = async (
   dir: string,
   config: Pick<ISharedConfig, 'include' | 'mergeRules' | 'executableFiles' | 'ignorePatterns'>
 ): Promise<ISnapshot[]> => {
-  const files = (config.include ?? ['**/*']).map(pattern => glob.sync(`${dir}/${pattern}`, GLOB_OPTIONS)).flat();
+  const files = await filterFiles(getPaths(dir, config.include));
   const mergeRules = new Map(
     Object.entries(config.mergeRules ?? {}).reduce(
       (acc, [key, value]) => {

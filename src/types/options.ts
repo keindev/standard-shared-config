@@ -1,5 +1,5 @@
-import { EntityName, IScript, ISnapshot } from './base.js';
-import { IPackageParams } from './package.js';
+import { EntityName, type IScript, type ISnapshot } from './base.js';
+import type { IPackageParams } from './package.js';
 
 export interface IExtractionOptions {
   /** Package name */

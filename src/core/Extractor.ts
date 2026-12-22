@@ -2,13 +2,13 @@ import { Package } from 'package-json-helper';
 import { ManagerType } from 'package-json-helper/types/package';
 import { cast } from 'package-json-helper/utils/parsers';
 import path from 'path';
-import TaskTree from 'tasktree-cli';
+import { TaskTree } from 'tasktree-cli';
 import yaml from 'yaml';
 
-import { EntityName, FileType, ISnapshot } from '../types/base.js';
-import { IExtractionConfig, INormalizedExtractionConfig } from '../types/config.js';
+import { EntityName, FileType, type ISnapshot } from '../types/base.js';
+import type { IExtractionConfig, INormalizedExtractionConfig } from '../types/config.js';
 import { CONFIG_FILE } from '../types/constants.js';
-import { IExtractionOptions } from '../types/options.js';
+import type { IExtractionOptions } from '../types/options.js';
 import { getHash, mergeFiles, readFile, writeFile } from '../utils/file.js';
 
 export default class Extractor {

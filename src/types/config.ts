@@ -1,5 +1,5 @@
-import { IMergeMap, IScript, ISnapshot } from './base.js';
-import { INormalizedPackageParams, IPackageParams } from './package.js';
+import type { IMergeMap, IScript, ISnapshot } from './base.js';
+import type { INormalizedPackageParams, IPackageParams } from './package.js';
 
 export interface ISharedConfig {
   executableFiles?: string[];

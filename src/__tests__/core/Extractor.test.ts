@@ -1,42 +1,45 @@
-// @see https://github.com/facebook/jest/issues/9430
 import { promises as fs } from 'fs';
 import { glob } from 'glob';
 import path from 'path';
-
-// eslint-disable-next-line node/no-extraneous-import
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 
 import Extractor from '../../core/Extractor.js';
 import { FileType } from '../../types/base.js';
 
-jest.useFakeTimers();
-
-jest.spyOn(glob, 'sync').mockImplementation(() => ['config1.json', 'test/config2.json']);
-jest.spyOn(fs, 'access').mockImplementation(() => Promise.resolve());
-jest.spyOn(fs, 'unlink').mockImplementation(() => Promise.resolve());
-jest.spyOn(fs, 'mkdir').mockImplementation(() => Promise.resolve(''));
-jest.spyOn(fs, 'readFile').mockImplementation(filePath => {
-  const basename = path.basename(filePath as string);
-  let content = '';
-
-  if (basename === '.gitignore') content = 'logs\ncoverage\n*.log\nyarn-debug.log*\nyarn-error.log*\n.env';
-  if (basename === 'package.json') {
-    content = JSON.stringify({ name: 'test', devDependencies: { '@types/jest': '^1.x', 'ts-jest': '^26.x' } });
-  }
-
-  return Promise.resolve(content);
-});
+vi.useFakeTimers();
 
 describe('Extractor', () => {
+  beforeEach(() => {
+    vi.spyOn(glob, 'sync').mockImplementation(() => ['config1.json', 'test/config2.json']);
+    vi.spyOn(fs, 'access').mockImplementation(() => Promise.resolve());
+    vi.spyOn(fs, 'unlink').mockImplementation(() => Promise.resolve());
+    vi.spyOn(fs, 'mkdir').mockImplementation(() => Promise.resolve(''));
+    vi.spyOn(fs, 'readFile').mockImplementation(filePath => {
+      const basename = path.basename(filePath as string);
+      let content = '';
+
+      if (basename === '.gitignore') content = 'logs\ncoverage\n*.log\nyarn-debug.log*\nyarn-error.log*\n.env';
+      if (basename === 'package.json') {
+        content = JSON.stringify({ name: 'test', devDependencies: { '@types/jest': '^1.x', 'ts-jest': '^26.x' } });
+      }
+
+      return Promise.resolve(content);
+    });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   const extractor = new Extractor('.config');
   const files: [string, string][] = [];
   const appendFile = (name: any, data: any): void => {
     files.push([path.relative(process.cwd(), name.toString()), data.toString()]);
   };
 
-  jest.spyOn(fs, 'writeFile').mockImplementation((name, data) => Promise.resolve(appendFile(name, data)));
-
   it('extract', async () => {
+    vi.spyOn(fs, 'writeFile').mockImplementation((name, data) => Promise.resolve(appendFile(name, data)));
+
     await extractor.extract({
       scripts: [
         ['test', 'jest'],
