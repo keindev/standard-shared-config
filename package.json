@@ -1,6 +1,6 @@
 {
   "name": "standard-shared-config",
-  "version": "5.2.0",
+  "version": "6.0.0",
   "description": "One shared config to rule them all",
   "license": "MIT",
   "homepage": "https://github.com/keindev/standard-shared-config#readme",
@@ -34,14 +34,14 @@
     "build": "run-s build:*",
     "build:ts": "rimraf dist && tsc --extendedDiagnostics",
     "generate": "npx changelog-guru generate --bump",
-    "prepare": "run-s prepare:*",
-    "prepare:config": "exit 0 && shared-config-pkg",
-    "prepare:husky": "husky",
     "lint": "run-s lint:*",
     "lint:code": "rimraf coverage && eslint src --ext .ts",
     "lint:spell": "cspell -c .vscode/cspell.json --no-summary \"**/*.{js,ts,tsx,md,yml,json}\"",
-    "test": "vitest run",
-    "release": "run-s prepare lint test build generate"
+    "prepare": "run-s prepare:*",
+    "prepare:config": "exit 0 && shared-config-pkg",
+    "prepare:husky": "husky",
+    "release": "run-s prepare lint test build generate",
+    "test": "vitest run"
   },
   "dependencies": {
     "glob": "15.0.9",
