@@ -66,6 +66,7 @@
 # :memo: Internal changes
 
 - Remove ai slop [`49b9eb8`](https://github.com/keindev/standard-shared-config/commit/49b9eb801abd4add82d80ff7c10f302feda80c1f)
+- Fix CI testing [`b93b0d3`](https://github.com/keindev/standard-shared-config/commit/b93b0d3cd9820fe2bdd4a22d5c8acb6482d4be6b)
 
 ---
 
