@@ -1,6 +1,6 @@
 {
   "name": "standard-shared-config",
-  "version": "6.1.1",
+  "version": "6.1.2",
   "description": "One shared config to rule them all",
   "license": "MIT",
   "homepage": "https://github.com/keindev/standard-shared-config#readme",
@@ -83,5 +83,8 @@
     "typescript": "6.0.3",
     "typescript-eslint": "^8.77.0",
     "vitest": "5.1.2"
+  },
+  "overrides": {
+    "minimatch@^11.0.0": "^11.0.22"
   }
 }
