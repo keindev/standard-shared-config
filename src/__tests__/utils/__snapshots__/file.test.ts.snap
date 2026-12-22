@@ -1,32 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`File utils > Create snapshots 1`] = `
-[
-  {
-    "content": "
-  // Comment 1
-  # Comment 2
-  /* Comment 3 */
-  test: true
-  ",
-    "executable": false,
-    "hash": "278533b89f743b2ba504346f6915b3cce59680cd7d01ad5e2274611a423f3e7f",
-    "merge": false,
-    "path": "../file.yml",
-    "type": "yaml",
-  },
-  {
-    "content": "{"configurations":[{"name":"Build configs map","type":"node","request":"launch","outputCapture":"std","console":"integratedTerminal","runtimeExecutable":"node","runtimeArgs":["--nolazy","--inspect-brk=9229","--loader","ts-node/esm","src/cli/bin.ts","build"]}]}",
-    "executable": false,
-    "hash": "d3ad7d184db5cd15a795d0713fe5c5115743f52d44776a130ed53a5e3a60124d",
-    "merge": [
-      "configurations",
-    ],
-    "path": "../snapshot.json",
-    "type": "json",
-  },
-]
-`;
+exports[`File utils > Create snapshots 1`] = `[]`;
 
 exports[`File utils > Get file hash 1`] = `"278533b89f743b2ba504346f6915b3cce59680cd7d01ad5e2274611a423f3e7f"`;
 
