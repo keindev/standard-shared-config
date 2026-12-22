@@ -1,6 +1,6 @@
-import isEqual from 'lodash.isequal';
+import { isDeepStrictEqual } from 'node:util';
 import unionWith from 'lodash.unionwith';
-import { JSONValue } from 'package-json-helper/types/base';
+import type { JSONValue } from 'package-json-helper/types/base';
 import yaml from 'yaml';
 
 export type IParserType = 'json' | 'yaml';
@@ -30,7 +30,7 @@ export const merge = ({ left, right, excludes = new Set<string>(), path = [] }: 
   if (typeof right === 'object' && typeof left === 'object' && right !== null && left !== null) {
     if (Array.isArray(right) && Array.isArray(left)) {
       result = isMerge
-        ? unionWith(right, left, isEqual)
+        ? unionWith(right, left, isDeepStrictEqual)
         : right.map((value, index) => merge({ left: left[index], right: value, excludes, path: [...path, index] }));
     }
 

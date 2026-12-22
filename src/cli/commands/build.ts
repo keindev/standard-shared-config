@@ -1,5 +1,5 @@
-import TaskTree from 'tasktree-cli';
-import { ArgumentsCamelCase, CommandModule, Options } from 'yargs';
+import { TaskTree } from 'tasktree-cli';
+import type { ArgumentsCamelCase, CommandModule, Options } from 'yargs';
 
 import SharedConfig from '../../SharedConfig.js';
 import { CONFIG_FILE } from '../../types/constants.js';

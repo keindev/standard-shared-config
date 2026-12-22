@@ -4,8 +4,8 @@ import { glob } from 'glob';
 import { merge as ignoreFileMerge } from 'ignorefile-merge';
 import path from 'path';
 
-import { FileType, IMergeRule, ISnapshot } from '../types/base.js';
-import { ISharedConfig } from '../types/config.js';
+import { FileType, type IMergeRule, type ISnapshot } from '../types/base.js';
+import type { ISharedConfig } from '../types/config.js';
 import { merge, parse, stringify } from './json.js';
 
 enum FileMode {

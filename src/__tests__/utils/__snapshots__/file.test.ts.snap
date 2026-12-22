@@ -1,6 +1,6 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`File utils Create snapshots 1`] = `
+exports[`File utils > Create snapshots 1`] = `
 [
   {
     "content": "
@@ -28,9 +28,9 @@ exports[`File utils Create snapshots 1`] = `
 ]
 `;
 
-exports[`File utils Get file hash 1`] = `"278533b89f743b2ba504346f6915b3cce59680cd7d01ad5e2274611a423f3e7f"`;
+exports[`File utils > Get file hash 1`] = `"278533b89f743b2ba504346f6915b3cce59680cd7d01ad5e2274611a423f3e7f"`;
 
-exports[`File utils Merge GLOB files 1`] = `
+exports[`File utils > Merge GLOB files 1`] = `
 "*.log
 *.pid
 *.pid.lock
@@ -62,7 +62,7 @@ src/
 "
 `;
 
-exports[`File utils Merge JSON files 1`] = `
+exports[`File utils > Merge JSON files 1`] = `
 "{
   "text": "text",
   "object1": {
@@ -84,7 +84,7 @@ exports[`File utils Merge JSON files 1`] = `
 }"
 `;
 
-exports[`File utils Merge YAML files 1`] = `
+exports[`File utils > Merge YAML files 1`] = `
 "version: 2
 updates:
   - package-ecosystem: yarn

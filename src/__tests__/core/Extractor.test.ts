@@ -1,21 +1,18 @@
-// @see https://github.com/facebook/jest/issues/9430
 import { promises as fs } from 'fs';
 import { glob } from 'glob';
 import path from 'path';
-
-// eslint-disable-next-line node/no-extraneous-import
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 
 import Extractor from '../../core/Extractor.js';
 import { FileType } from '../../types/base.js';
 
-jest.useFakeTimers();
+vi.useFakeTimers();
 
-jest.spyOn(glob, 'sync').mockImplementation(() => ['config1.json', 'test/config2.json']);
-jest.spyOn(fs, 'access').mockImplementation(() => Promise.resolve());
-jest.spyOn(fs, 'unlink').mockImplementation(() => Promise.resolve());
-jest.spyOn(fs, 'mkdir').mockImplementation(() => Promise.resolve(''));
-jest.spyOn(fs, 'readFile').mockImplementation(filePath => {
+vi.spyOn(glob, 'sync').mockImplementation(() => ['config1.json', 'test/config2.json']);
+vi.spyOn(fs, 'access').mockImplementation(() => Promise.resolve());
+vi.spyOn(fs, 'unlink').mockImplementation(() => Promise.resolve());
+vi.spyOn(fs, 'mkdir').mockImplementation(() => Promise.resolve(''));
+vi.spyOn(fs, 'readFile').mockImplementation(filePath => {
   const basename = path.basename(filePath as string);
   let content = '';
 
@@ -34,7 +31,7 @@ describe('Extractor', () => {
     files.push([path.relative(process.cwd(), name.toString()), data.toString()]);
   };
 
-  jest.spyOn(fs, 'writeFile').mockImplementation((name, data) => Promise.resolve(appendFile(name, data)));
+  vi.spyOn(fs, 'writeFile').mockImplementation((name, data) => Promise.resolve(appendFile(name, data)));
 
   it('extract', async () => {
     await extractor.extract({

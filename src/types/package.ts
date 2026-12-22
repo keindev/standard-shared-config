@@ -1,5 +1,5 @@
 import { ExportMap } from 'package-json-helper';
-import { JSONValue } from 'package-json-helper/types/base';
+import type { JSONValue } from 'package-json-helper/types/base';
 import { ManagerType, PackageType } from 'package-json-helper/types/package';
 
 export interface IPackageParams {

@@ -1,12 +1,12 @@
 import { existsSync, promises as fs } from 'fs';
 import { ExportMap, Package } from 'package-json-helper';
-import { JSONObject, JSONValue } from 'package-json-helper/types/base';
+import type { JSONObject, JSONValue } from 'package-json-helper/types/base';
 import { PackageType } from 'package-json-helper/types/package';
 import path from 'path';
 import yaml from 'yaml';
 
 import { EntityName } from '../types/base.js';
-import { INormalizedSharedConfig, ISharedConfig } from '../types/config.js';
+import type { INormalizedSharedConfig, ISharedConfig } from '../types/config.js';
 import { OUTPUT_DIR, SHARED_DIR } from '../types/constants.js';
 import { createSnapshots, readFile, writeFile } from '../utils/file.js';
 import { stringify } from '../utils/json.js';

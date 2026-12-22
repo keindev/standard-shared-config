@@ -1,11 +1,8 @@
-// @see https://github.com/facebook/jest/issues/9430
 import { promises as fs } from 'fs';
 import { glob } from 'glob';
+import { vi } from 'vitest';
 
-// eslint-disable-next-line node/no-extraneous-import
-import { jest } from '@jest/globals';
-
-import { FileType, IMergeRule } from '../../types/base.js';
+import { FileType, type IMergeRule } from '../../types/base.js';
 import { createSnapshot, createSnapshots, getHash, getType, mergeFiles, readFile } from '../../utils/file.js';
 
 enum FilePath {
@@ -36,10 +33,10 @@ const CONTENT = {
   }),
 };
 
-jest.spyOn(fs, 'access').mockImplementation(() => Promise.resolve());
-jest.spyOn(fs, 'chmod').mockImplementation(() => Promise.resolve());
-jest.spyOn(fs, 'readFile').mockImplementation(path => Promise.resolve(CONTENT[path as FilePath] ?? ''));
-jest.spyOn(glob, 'sync').mockImplementation(() => [FilePath.BASE, FilePath.SNAPSHOT]);
+vi.spyOn(fs, 'access').mockImplementation(() => Promise.resolve());
+vi.spyOn(fs, 'chmod').mockImplementation(() => Promise.resolve());
+vi.spyOn(fs, 'readFile').mockImplementation(path => Promise.resolve(CONTENT[path as FilePath] ?? ''));
+vi.spyOn(glob, 'sync').mockImplementation(() => [FilePath.BASE, FilePath.SNAPSHOT]);
 
 describe('File utils', () => {
   it('Get file content', async () => {
