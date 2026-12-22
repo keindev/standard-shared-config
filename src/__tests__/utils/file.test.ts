@@ -1,4 +1,4 @@
-import { promises as fs } from 'fs';
+import { promises as fs, type Stats } from 'fs';
 import { glob } from 'glob';
 import { vi } from 'vitest';
 
@@ -33,12 +33,19 @@ const CONTENT = {
   }),
 };
 
-vi.spyOn(fs, 'access').mockImplementation(() => Promise.resolve());
-vi.spyOn(fs, 'chmod').mockImplementation(() => Promise.resolve());
-vi.spyOn(fs, 'readFile').mockImplementation(path => Promise.resolve(CONTENT[path as FilePath] ?? ''));
-vi.spyOn(glob, 'sync').mockImplementation(() => [FilePath.BASE, FilePath.SNAPSHOT]);
-
 describe('File utils', () => {
+  beforeEach(() => {
+    vi.spyOn(fs, 'access').mockImplementation(() => Promise.resolve());
+    vi.spyOn(fs, 'chmod').mockImplementation(() => Promise.resolve());
+    vi.spyOn(fs, 'readFile').mockImplementation(path => Promise.resolve(CONTENT[path as FilePath] ?? ''));
+    vi.spyOn(fs, 'stat').mockResolvedValue({ isFile: () => true } as Stats);
+    vi.spyOn(glob, 'sync').mockImplementation(() => [FilePath.BASE, FilePath.SNAPSHOT]);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it('Get file content', async () => {
     const content = await readFile(FilePath.BASE);
 

@@ -38,21 +38,27 @@ package:
     "react-dom": "18.x"
 `;
 
-vi.spyOn(glob, 'sync').mockImplementation(() => ['.config/config1.json', '.config/test/config2.json']);
-vi.spyOn(fs, 'access').mockImplementation(() => Promise.resolve());
-vi.spyOn(fs, 'unlink').mockImplementation(() => Promise.resolve());
-vi.spyOn(fs, 'mkdir').mockImplementation(() => Promise.resolve(''));
-vi.spyOn(fs, 'readFile').mockImplementation(filePath => {
-  const basename = path.basename(filePath as string);
-  let content = '';
-
-  if (basename === '.sharedconfig.yml') content = CONFIG;
-  if (basename === 'package.json') content = JSON.stringify({ name: 'test-shared-config' });
-
-  return Promise.resolve(content);
-});
-
 describe('Builder', () => {
+  beforeEach(() => {
+    vi.spyOn(glob, 'sync').mockImplementation(() => ['.config/config1.json', '.config/test/config2.json']);
+    vi.spyOn(fs, 'access').mockImplementation(() => Promise.resolve());
+    vi.spyOn(fs, 'unlink').mockImplementation(() => Promise.resolve());
+    vi.spyOn(fs, 'mkdir').mockImplementation(() => Promise.resolve(''));
+    vi.spyOn(fs, 'readFile').mockImplementation(filePath => {
+      const basename = path.basename(filePath as string);
+      let content = '';
+
+      if (basename === '.sharedconfig.yml') content = CONFIG;
+      if (basename === 'package.json') content = JSON.stringify({ name: 'test-shared-config' });
+
+      return Promise.resolve(content);
+    });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it('build', async () => {
     const builder = new Builder();
     const files: [string, string][] = [];

@@ -8,32 +8,38 @@ import { FileType } from '../../types/base.js';
 
 vi.useFakeTimers();
 
-vi.spyOn(glob, 'sync').mockImplementation(() => ['config1.json', 'test/config2.json']);
-vi.spyOn(fs, 'access').mockImplementation(() => Promise.resolve());
-vi.spyOn(fs, 'unlink').mockImplementation(() => Promise.resolve());
-vi.spyOn(fs, 'mkdir').mockImplementation(() => Promise.resolve(''));
-vi.spyOn(fs, 'readFile').mockImplementation(filePath => {
-  const basename = path.basename(filePath as string);
-  let content = '';
-
-  if (basename === '.gitignore') content = 'logs\ncoverage\n*.log\nyarn-debug.log*\nyarn-error.log*\n.env';
-  if (basename === 'package.json') {
-    content = JSON.stringify({ name: 'test', devDependencies: { '@types/jest': '^1.x', 'ts-jest': '^26.x' } });
-  }
-
-  return Promise.resolve(content);
-});
-
 describe('Extractor', () => {
+  beforeEach(() => {
+    vi.spyOn(glob, 'sync').mockImplementation(() => ['config1.json', 'test/config2.json']);
+    vi.spyOn(fs, 'access').mockImplementation(() => Promise.resolve());
+    vi.spyOn(fs, 'unlink').mockImplementation(() => Promise.resolve());
+    vi.spyOn(fs, 'mkdir').mockImplementation(() => Promise.resolve(''));
+    vi.spyOn(fs, 'readFile').mockImplementation(filePath => {
+      const basename = path.basename(filePath as string);
+      let content = '';
+
+      if (basename === '.gitignore') content = 'logs\ncoverage\n*.log\nyarn-debug.log*\nyarn-error.log*\n.env';
+      if (basename === 'package.json') {
+        content = JSON.stringify({ name: 'test', devDependencies: { '@types/jest': '^1.x', 'ts-jest': '^26.x' } });
+      }
+
+      return Promise.resolve(content);
+    });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   const extractor = new Extractor('.config');
   const files: [string, string][] = [];
   const appendFile = (name: any, data: any): void => {
     files.push([path.relative(process.cwd(), name.toString()), data.toString()]);
   };
 
-  vi.spyOn(fs, 'writeFile').mockImplementation((name, data) => Promise.resolve(appendFile(name, data)));
-
   it('extract', async () => {
+    vi.spyOn(fs, 'writeFile').mockImplementation((name, data) => Promise.resolve(appendFile(name, data)));
+
     await extractor.extract({
       scripts: [
         ['test', 'jest'],
