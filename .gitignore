@@ -1,3 +1,5 @@
+
+
 # !ignorefile-merge block-open @tagproject/shared-config-pkg
 # ---------------------------------------------------------------
 # This block generated automatically
@@ -14,9 +16,6 @@
 .env
 .env.*
 !.env.example
-.eslintcache
-.eslint.*
-.eslintrc
 .husky
 .prettierignore
 .prettierrc
@@ -25,7 +24,7 @@ coverage
 dist
 logs
 node_modules
-vite.config.ts
-vitest.config.ts
+*.config.ts
+*.config.mts
 
 # !ignorefile-merge block-close @tagproject/shared-config-pkg

@@ -1,3 +1,5 @@
+
+
 # !ignorefile-merge block-open @tagproject/shared-config-pkg
 # ---------------------------------------------------------------
 # This block generated automatically
@@ -14,7 +16,6 @@
 !.env.example
 .changelogrc.yml
 .config
-.eslint.*
 .gitattributes
 .github
 .husky
@@ -32,7 +33,7 @@ CODE_OF_CONDUCT.md
 SECURITY.md
 codecov.yml
 codegen.yml
-vite.config.ts
-vitest.config.ts
+*.config.ts
+*.config.mts
 
 # !ignorefile-merge block-close @tagproject/shared-config-pkg

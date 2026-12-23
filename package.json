@@ -1,6 +1,6 @@
 {
   "name": "standard-shared-config",
-  "version": "7.0.1",
+  "version": "7.0.2",
   "description": "One shared config to rule them all",
   "license": "MIT",
   "homepage": "https://github.com/keindev/standard-shared-config#readme",
@@ -50,12 +50,12 @@
     "jsonfile": "^6.2.1",
     "lodash.unionwith": "^4.6.0",
     "package-json-helper": "^6.2.7",
-    "tasktree-cli": "^8.3.0",
+    "tasktree-cli": "^8.4.1",
     "yaml": "^2.9.1",
     "yargs": "^18.2.1"
   },
   "devDependencies": {
-    "@tagproject/shared-config-pkg": "^0.9.10",
+    "@tagproject/shared-config-pkg": "^0.9.11",
     "@types/lodash.unionwith": "^4.6.9",
     "@types/semver": "^7.8.0",
     "@types/strip-comments": "^2.0.4",
