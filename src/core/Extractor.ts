@@ -5,11 +5,20 @@ import path from 'path';
 import { TaskTree } from 'tasktree-cli';
 import yaml from 'yaml';
 
-import { EntityName, FileType, type ISnapshot } from '../types/base.js';
+import { EntityName, FileStatus, FileType, type ISnapshot } from '../types/base.js';
 import type { IExtractionConfig, INormalizedExtractionConfig } from '../types/config.js';
 import { CONFIG_FILE } from '../types/constants.js';
 import type { IExtractionOptions } from '../types/options.js';
-import { getHash, mergeFiles, readFile, writeFile } from '../utils/file.js';
+import {
+    copyFile,
+    extractArchive,
+    type FileStatusHandler,
+    getHash,
+    getPaths,
+    mergeFiles,
+    readFile,
+    writeFile,
+} from '../utils/file.js';
 
 export default class Extractor {
   readonly #sharedDir: string;
@@ -18,18 +27,37 @@ export default class Extractor {
     this.#sharedDir = sharedDir;
   }
 
-  async extract({ snapshots = [], name = '', ...options }: IExtractionOptions): Promise<void> {
+  async extract({ archive, snapshots = [], name = '', ...options }: IExtractionOptions): Promise<void> {
     const config = await this.readConfig(options);
     const pkg = new Package(path.join(process.cwd(), 'package.json'), config.package.manager ?? ManagerType.NPM);
 
     await pkg.read();
-    await this.extractFiles(name, snapshots);
+    await this.extractFiles(name, snapshots, archive);
     this.updatePackage(config, pkg);
     await pkg.save();
   }
 
-  private async extractFiles(name: string, snapshots: ISnapshot[]): Promise<void> {
+  private async extractAdditionalFiles(snapshots: ISnapshot[], onFile: FileStatusHandler): Promise<void> {
+    const sharedDir = path.resolve(process.cwd(), this.#sharedDir);
+    const snapshotPaths = new Set(snapshots.map(snapshot => snapshot.path));
+    const files = getPaths(sharedDir).filter(filePath => !snapshotPaths.has(path.relative(sharedDir, filePath)));
+
+    await Promise.all(
+      files.map(async source => {
+        const filePath = path.resolve(process.cwd(), path.relative(sharedDir, source));
+
+        onFile(filePath, await copyFile(source, filePath));
+      })
+    );
+  }
+
+  private async extractFiles(name: string, snapshots: ISnapshot[], archive?: string | URL): Promise<void> {
     const task = TaskTree.add('Processing config files...');
+    const log: FileStatusHandler = (filePath, status) => {
+      const relativePath = path.relative(process.cwd(), filePath);
+
+      task.log(`${relativePath} ${status}`);
+    };
     const extract = async (snapshot: ISnapshot): Promise<void> => {
       const filePath = path.resolve(process.cwd(), snapshot.path);
       const extendFilePath =
@@ -45,12 +73,15 @@ export default class Extractor {
 
         if (hash !== snapshot.hash) {
           await writeFile(filePath, snapshot.content, snapshot.executable);
-          task.log(`${snapshot.path} ${currentFileData ? 'updated' : 'created'}`);
+          log(filePath, currentFileData ? FileStatus.Updated : FileStatus.Created);
         }
       }
     };
 
     await Promise.all(snapshots.map(extract));
+    await this.extractAdditionalFiles(snapshots, log);
+
+    if (archive) await extractArchive(archive, process.cwd(), log);
     task.complete('Processed configs:');
   }
 

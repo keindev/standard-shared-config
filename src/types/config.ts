@@ -12,7 +12,7 @@ export interface ISharedConfig {
   sharedDir?: string;
 }
 
-export interface INormalizedSharedConfig {
+export interface INormalizedSharedConfig extends Omit<ISharedConfig, 'scripts'> {
   outputDir: string;
   package: IPackageParams;
   scripts: IScript[];

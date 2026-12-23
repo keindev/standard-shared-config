@@ -1,4 +1,4 @@
-import { promises as fs } from 'fs';
+import { promises as fs, type Stats } from 'fs';
 import { glob } from 'glob';
 import path from 'path';
 import { vi } from 'vitest';
@@ -72,5 +72,37 @@ describe('Builder', () => {
     await builder.build('.sharedconfig.yml');
 
     expect(files).toMatchSnapshot();
+  });
+
+  it('archives binary files separately from snapshots', async () => {
+    const builder = new Builder();
+    const files: [string, string][] = [];
+
+    vi.spyOn(glob, 'sync').mockImplementation(() => ['.config/font.woff']);
+    vi.spyOn(fs, 'stat').mockResolvedValue({ isFile: () => true } as Stats);
+    vi.spyOn(fs, 'readFile').mockImplementation(filePath => {
+      const basename = path.basename(filePath as string);
+      let content: string | Buffer = '';
+
+      if (basename === '.sharedconfig.yml') content = CONFIG;
+      if (basename === 'package.json') content = JSON.stringify({ name: 'test-shared-config' });
+      if (basename === 'font.woff') content = Buffer.from([0x77, 0x4f, 0x46, 0x46, 0x00]);
+
+      return Promise.resolve(content) as any;
+    });
+    vi.spyOn(fs, 'writeFile').mockImplementation((name, data) => {
+      files.push([path.relative(process.cwd(), name.toString()), data.toString()]);
+
+      return Promise.resolve();
+    });
+
+    await builder.build('.sharedconfig.yml');
+
+    const index = files.find(([filePath]) => filePath === 'lib/index.js')?.[1];
+    const snapshots = files.find(([filePath]) => filePath === 'lib/parts/snapshots.js')?.[1];
+
+    expect(files.map(([filePath]) => filePath)).toContain('lib/parts/assets.gz');
+    expect(index).toContain('archive: new URL("./parts/assets.gz", import.meta.url)');
+    expect(snapshots).not.toContain('font.woff');
   });
 });

@@ -5,7 +5,14 @@ export enum FileType {
   YAML = 'yaml',
 }
 
+export enum FileStatus {
+  Created = 'created',
+  Updated = 'updated',
+  Unchanged = 'unchanged',
+}
+
 export enum EntityName {
+  Archive = 'archive',
   Scripts = 'scripts',
   Snapshots = 'snapshots',
   Package = 'package',
