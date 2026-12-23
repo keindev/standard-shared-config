@@ -1,6 +1,26 @@
-import { merge } from '../../utils/json.js';
+import { merge, parse } from '../../utils/json.js';
 
 describe('JSON utils', () => {
+  it('Parse JSON with trailing commas', () => {
+    expect(parse('{"words":["vitest",],}', 'json')).toEqual({ words: ['vitest'] });
+  });
+
+  it('Parse JSONC comments', () => {
+    expect(
+      parse(`{
+        // Line comment
+        "words": [
+          /* Block comment */
+          "vitest"
+        ]
+      }`)
+    ).toEqual({ words: ['vitest'] });
+  });
+
+  it('Reject invalid JSON', () => {
+    expect(() => parse('{"words":[}', 'json')).toThrow(SyntaxError);
+  });
+
   it('merge', () => {
     expect(
       merge({

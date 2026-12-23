@@ -1,7 +1,10 @@
-import { isDeepStrictEqual } from 'node:util';
+import { parse as parseJsonc, printParseErrorCode } from 'jsonc-parser';
 import unionWith from 'lodash.unionwith';
-import type { JSONValue } from 'package-json-helper/types/base';
+import { isDeepStrictEqual } from 'node:util';
 import yaml from 'yaml';
+
+import type { ParseError } from 'jsonc-parser';
+import type { JSONValue } from 'package-json-helper/types/base';
 
 export type IParserType = 'json' | 'yaml';
 export type IMergeOptions = {
@@ -11,10 +14,23 @@ export type IMergeOptions = {
   right?: JSONValue;
 };
 
+const parseJSON = (str: string): JSONValue => {
+  const errors: ParseError[] = [];
+  const value = parseJsonc(str, errors, { allowTrailingComma: true }) as JSONValue;
+
+  if (errors.length) {
+    const message = errors.map(({ error, offset }) => `${printParseErrorCode(error)} at offset ${offset}`).join('; ');
+
+    throw new SyntaxError(`Invalid JSON: ${message}`);
+  }
+
+  return value;
+};
+
 export const parse = (str: string, type?: IParserType): JSONValue => {
   const isJSON = !type || type === 'json';
 
-  return isJSON ? JSON.parse(str) : yaml.parse(str);
+  return isJSON ? parseJSON(str) : yaml.parse(str);
 };
 
 export const stringify = (value: JSONValue, type?: IParserType): string => {
