@@ -29,9 +29,12 @@ npm install standard-shared-config
 After completing the command execution, you will get the following structure inside the `outputDir`:
 
 - `bin/[you shared config name from package]`
-- `scripts.js` - Script commands which will be added to the `package.json`, see [`.sharedconfig.yml`](docs/config.md)
-- `snapshots.js` - snapshots of config files from `sharedDir`
+- `parts/scripts.js` - Script commands which will be added to the `package.json`, see [`.sharedconfig.yml`](docs/config.md)
+- `parts/snapshots.js` - snapshots of text config files from `sharedDir`
+- `parts/assets.gz` - a gzip archive with binary files, their paths, executable flags, and SHA-256 hashes; generated only when binary files are present
 - `index.js` - will be called when your config is applied to copy config files to the project
+
+When the configuration is applied, additional local files from `sharedDir` that are not listed in `snapshots` are also copied to the project. SHA-256 hashes prevent unchanged binary and additional local files from being rewritten. See [Configuration file processing](docs/config.md#configuration-file-processing) for details.
 
 Now publish your shared configuration package to NPM!
 

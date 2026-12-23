@@ -1,10 +1,12 @@
+import { isUtf8 } from 'buffer';
 import crypto from 'crypto';
 import { constants, promises as fs } from 'fs';
 import { glob } from 'glob';
 import { merge as ignoreFileMerge } from 'ignorefile-merge';
 import path from 'path';
+import { gunzipSync, gzipSync } from 'zlib';
 
-import { FileType, type IMergeRule, type ISnapshot } from '../types/base.js';
+import { FileStatus, FileType, type IMergeRule, type ISnapshot } from '../types/base.js';
 import type { ISharedConfig } from '../types/config.js';
 import { merge, parse, stringify } from './json.js';
 
@@ -12,6 +14,15 @@ enum FileMode {
   Default = 0o0666,
   Executable = 0o0755,
 }
+
+interface IArchivedFile {
+  content: string;
+  executable: boolean;
+  hash: string;
+  path: string;
+}
+
+export type FileStatusHandler = (filePath: string, status: FileStatus) => void;
 
 const GLOB_OPTIONS = { dot: true, strict: true, nodir: true, ignore: ['**/.sharedconfig.yml'] };
 
@@ -27,6 +38,15 @@ export const readFile = async (filePath: string): Promise<string | undefined> =>
   return content;
 };
 
+const readBinaryFile = async (filePath: string): Promise<Buffer | undefined> => {
+  const isExists = await fs
+    .access(filePath, constants.R_OK)
+    .then(() => true)
+    .catch(() => false);
+
+  return isExists ? fs.readFile(filePath) : undefined;
+};
+
 const isFile = async (filePath: string): Promise<boolean> => {
   try {
     return (await fs.stat(filePath)).isFile();
@@ -35,19 +55,32 @@ const isFile = async (filePath: string): Promise<boolean> => {
   }
 };
 
-const filterFiles = async (paths: string[]): Promise<string[]> => {
-  const files = await Promise.all(paths.map(async filePath => ((await isFile(filePath)) ? filePath : undefined)));
+const isBinaryFile = async (filePath: string): Promise<boolean> => {
+  const content = Buffer.from(await fs.readFile(filePath));
+
+  return content.includes(0) || !isUtf8(content);
+};
+
+const filterFiles = async (paths: string[], binary?: boolean): Promise<string[]> => {
+  const files = await Promise.all(
+    paths.map(async filePath => {
+      if (!(await isFile(filePath))) return undefined;
+      if (binary !== undefined && (await isBinaryFile(filePath)) !== binary) return undefined;
+
+      return filePath;
+    })
+  );
 
   return files.filter((filePath): filePath is string => !!filePath);
 };
 
-const getPaths = (dir: string, patterns: string[] = ['**/*']): string[] =>
+export const getPaths = (dir: string, patterns: string[] = ['**/*']): string[] =>
   patterns.map(pattern => glob.sync(`${dir}/${pattern}`, GLOB_OPTIONS)).flat();
 
-export const getHash = (data: string): string => {
+export const getHash = (data: string | Uint8Array): string => {
   const hash = crypto.createHash('sha256');
 
-  return hash.update(data, 'utf8').digest('hex');
+  return (typeof data === 'string' ? hash.update(data, 'utf8') : hash.update(data)).digest('hex');
 };
 
 export const getType = (filePath: string): FileType => {
@@ -73,11 +106,77 @@ export const getType = (filePath: string): FileType => {
   return type;
 };
 
-export const writeFile = async (filePath: string, data: string | string[], executable = false): Promise<void> => {
+export const writeFile = async (
+  filePath: string,
+  data: string | string[] | Uint8Array,
+  executable = false
+): Promise<void> => {
   await fs.mkdir(path.dirname(filePath), { recursive: true });
   await fs.writeFile(filePath, Array.isArray(data) ? data.join('\n') : data, {
     mode: executable ? FileMode.Executable : FileMode.Default,
   });
+};
+
+export const copyFile = async (source: string, destination: string): Promise<FileStatus> => {
+  const content = await fs.readFile(source);
+  const currentContent = await readBinaryFile(destination);
+
+  if (currentContent && getHash(currentContent) === getHash(content)) return FileStatus.Unchanged;
+
+  await fs.mkdir(path.dirname(destination), { recursive: true });
+  await fs.copyFile(source, destination);
+
+  return currentContent ? FileStatus.Updated : FileStatus.Created;
+};
+
+export const createArchive = async (
+  dir: string,
+  config: Pick<ISharedConfig, 'include' | 'executableFiles'>
+): Promise<Buffer | undefined> => {
+  const files = await filterFiles(getPaths(dir, config.include), true);
+  const executableFiles = new Set(config.executableFiles ?? []);
+
+  if (!files.length) return undefined;
+
+  const archivedFiles: IArchivedFile[] = await Promise.all(
+    files.sort().map(async filePath => {
+      const content = await fs.readFile(filePath);
+
+      return {
+        path: path.relative(dir, filePath),
+        content: content.toString('base64'),
+        executable: executableFiles.has(path.relative(dir, filePath)),
+        hash: getHash(content),
+      };
+    })
+  );
+
+  return gzipSync(JSON.stringify(archivedFiles));
+};
+
+export const extractArchive = async (
+  archivePath: string | URL,
+  outputDir = process.cwd(),
+  onFile?: FileStatusHandler
+): Promise<void> => {
+  const content = await fs.readFile(archivePath);
+  const files = JSON.parse(gunzipSync(content).toString('utf8')) as IArchivedFile[];
+
+  await Promise.all(
+    files.map(async file => {
+      const filePath = path.resolve(outputDir, file.path);
+      const currentContent = await readBinaryFile(filePath);
+
+      if (currentContent && getHash(currentContent) === file.hash) {
+        onFile?.(filePath, FileStatus.Unchanged);
+
+        return;
+      }
+
+      await writeFile(filePath, Buffer.from(file.content, 'base64'), file.executable);
+      onFile?.(filePath, currentContent ? FileStatus.Updated : FileStatus.Created);
+    })
+  );
 };
 
 export const createSnapshot = async (
@@ -105,7 +204,7 @@ export const createSnapshots = async (
   dir: string,
   config: Pick<ISharedConfig, 'include' | 'mergeRules' | 'executableFiles' | 'ignorePatterns'>
 ): Promise<ISnapshot[]> => {
-  const files = await filterFiles(getPaths(dir, config.include));
+  const files = await filterFiles(getPaths(dir, config.include), false);
   const mergeRules = new Map(
     Object.entries(config.mergeRules ?? {}).reduce(
       (acc, [key, value]) => {
