@@ -38,7 +38,7 @@
     "lint:code": "rimraf coverage && eslint src --ext .ts",
     "lint:spell": "cspell -c .vscode/cspell.json --no-summary \"**/*.{js,ts,tsx,md,yml,json}\"",
     "prepare": "run-s prepare:*",
-    "prepare:config": "exit 0 && shared-config-pkg",
+    "prepare:config": "shared-config-pkg",
     "prepare:husky": "husky",
     "release": "run-s prepare lint test build generate",
     "test": "vitest run"
@@ -55,6 +55,7 @@
     "yargs": "^18.2.1"
   },
   "devDependencies": {
+    "@tagproject/shared-config-pkg": "^0.9.10",
     "@types/lodash.unionwith": "^4.6.9",
     "@types/semver": "^7.8.0",
     "@types/strip-comments": "^2.0.4",
